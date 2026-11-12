@@ -94,14 +94,13 @@ def test_box_preparation_retains_native_gram_symbols_for_later_point_binding(cat
 
 
 @pytest.mark.parametrize("identity", [
-    "6586fc41a2a00087ef7be79f59b61224",  # User-reported graph: two triple-gluon vertices.
-    "bf45cfca79c449b3c03e49aebf39b9dc",  # Distinct routing with the same tensor obstruction.
+    "a9e6965720cd4b9ea5df45dd9033d5f5",  # User-reported graph: two triple-gluon vertices.
+    "7f3bcf81017ccefefe589f16a4c34ad9",  # Distinct routing with the same tensor obstruction.
 ])
 def test_triple_gluon_numerators_are_contracted_before_native_parametrization(identity):
-    # Native content IDs match these exact historical graphs in a fresh process,
-    # but can differ after unrelated symbolic owners have run in the test suite.
-    # Keep the two reported cases intact and exercise their ordinary cold native
-    # catalogue boundary, rather than selecting different graphs or relaxing IDs.
+    # A physical-field, model-dependency and native-port witness matches these
+    # current-model IDs to the two reported cases. Keep their cold native
+    # catalogue boundary and original topology, numerator and geometry checks.
     probe = """
 import runpy
 import sys
@@ -167,14 +166,23 @@ def test_box_numerator_pagers_are_native_cached_and_released(catalogue):
     assert study.prepared_panel is panel
     assert study.run.prepared.simplified_numerator == original
     viewers = list(study.numerator_viewers.values())
-    assert all(viewer._widget is not None and len(viewer._cache) <= 3 for viewer in viewers)
+    for viewer in viewers:
+        page = viewer.page()
+        assert page["page_size"] == 25
+        assert 0 <= page["end"] - page["start"] <= 25
     # An intentional rerun of the widget-owning cell must use fresh models;
     # Marimo has already disposed the old cell's communication channels.
     assert study.prepared_view(mo) is not panel
-    assert all(viewer._closed and viewer._source is None for viewer in viewers)
+    for viewer in viewers:
+        with pytest.raises(RuntimeError, match="viewer is closed"):
+            viewer.page()
     viewers = list(study.numerator_viewers.values())
     study.close_numerators()
-    assert all(viewer._closed and viewer._source is None for viewer in viewers)
+    for viewer in viewers:
+        with pytest.raises(RuntimeError, match="viewer is closed"):
+            viewer.page()
+    assert not study.numerator_viewers and not study.numerator_content
+    assert study.prepared_owner is None and study.prepared_panel is None
 
 
 def test_box_eager_schema_retains_model_leaves_and_polarization_normalization(catalogue):
