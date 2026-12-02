@@ -1,7 +1,7 @@
 //! The `regular` factor role: a strictly positive, possibly nonpolynomial factor
 //! that is substituted and evaluated but never enters the endpoint geometry.
 use fastsecdec::{
-    generation::{GeneratedIntegral, GenerationError, GenerationOptions, generate},
+    generation::{GeneratedIntegral, GenerationError, GenerationMode, GenerationOptions, generate},
     kernel::ProgramRecipe,
     parametric::{
         FactorRole, FactorSemantics, ParametricDomain, ParametricError, ParametricIntegrand,
@@ -220,6 +220,28 @@ fn contour_generation_refuses_regular_factors() {
         ),
         Err(other) => panic!("unexpected error {other}"),
         Ok(_) => panic!("contour generation admitted a regular factor"),
+    }
+}
+
+#[test]
+fn numerical_dual_generation_refuses_regular_factors() {
+    let input = integrand(
+        vec![symbol!("x")],
+        ParametricDomain::UnitCube,
+        vec![parse!("-1+eps")],
+        vec![sqrt_one_plus_x(FactorRole::Regular)],
+    )
+    .unwrap();
+    let options = GenerationOptions {
+        mode: GenerationMode::NumericalDual,
+        ..Default::default()
+    };
+    match generate(&input, &options, |_| ControlFlow::Continue(())) {
+        Err(GenerationError::Invariant(message)) => {
+            assert_eq!(message, "regular factors require symbolic generation")
+        }
+        Err(other) => panic!("unexpected error {other}"),
+        Ok(_) => panic!("numerical-dual generation admitted a regular factor"),
     }
 }
 

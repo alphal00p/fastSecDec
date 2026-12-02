@@ -29,7 +29,8 @@ pub enum FactorRole {
     /// algebraic Jacobian. It need not be polynomial and takes any parameter-
     /// independent exponent. It never enters the endpoint geometry: sector maps
     /// only substitute and evaluate it, and generation rejects it when a mapped
-    /// coordinate face sets it to zero. Threshold and contour generation refuse it.
+    /// coordinate face sets it to zero. Contour, numerical-dual and threshold
+    /// generation refuse it.
     Regular,
 }
 

@@ -34,6 +34,13 @@ pub(super) fn check_options(
     if let Some(requested) = &options.source_sectors {
         super::selection::validate_request(requested)?;
     }
+    // Numerical-dual charts bound a factor's valuation from its polynomial form
+    // and skip the mapped-face check that guards regular factors.
+    if options.mode == super::GenerationMode::NumericalDual && input.has_regular_factors() {
+        return Err(GenerationError::Invariant(
+            "regular factors require symbolic generation".into(),
+        ));
+    }
     let mut assessment = check(input, options.assume_no_threshold)?;
     if !options.contour_enabled() {
         return Ok(assessment);
