@@ -24,6 +24,13 @@ pub enum FactorRole {
     Singularity,
     /// A polynomial numerator with a nonnegative integer power.
     Polynomial,
+    /// A smooth factor that the caller certifies to be strictly positive on the
+    /// closed domain, e.g. `sqrt(P)` of a positive polynomial `P` or another
+    /// algebraic Jacobian. It need not be polynomial and takes any parameter-
+    /// independent exponent. It never enters the endpoint geometry: sector maps
+    /// only substitute and evaluate it, and generation rejects it when a mapped
+    /// coordinate face sets it to zero. Threshold and contour generation refuse it.
+    Regular,
 }
 
 /// Physical branch identity, independent of endpoint singularity admission.
@@ -174,6 +181,19 @@ impl ParametricIntegrand {
                         invalid("polynomial numerator factors require nonnegative integer powers")
                     })?;
                     zero |= power != 0 && factor.polynomial.is_zero();
+                } else if factor.role == FactorRole::Regular {
+                    // Projective admission needs every factor's degree.
+                    if domain == ParametricDomain::ProjectiveSimplex {
+                        return Err(invalid("regular factors require a nonprojective domain"));
+                    }
+                    if factor.polynomial.contains(regulator_atom.as_view()) {
+                        return Err(invalid("regular factors must be regulator independent"));
+                    }
+                    if factor.polynomial.is_zero() {
+                        return Err(invalid("a regular factor cannot vanish identically"));
+                    }
+                    // No Newton support: a regular factor has no endpoint geometry.
+                    continue;
                 } else {
                     if factor.polynomial.contains(regulator_atom.as_view()) {
                         return Err(invalid(
@@ -265,6 +285,13 @@ impl ParametricIntegrand {
     }
     pub fn terms(&self) -> &[ParametricTerm] {
         &self.terms
+    }
+    /// Whether any term has a [`FactorRole::Regular`] factor.
+    pub fn has_regular_factors(&self) -> bool {
+        self.terms
+            .iter()
+            .flat_map(|term| &term.factors)
+            .any(|factor| factor.role == FactorRole::Regular)
     }
 
     pub fn density(&self) -> Atom {

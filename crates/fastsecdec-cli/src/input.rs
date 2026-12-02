@@ -478,7 +478,12 @@ pub(crate) fn load_observed_with_overrides(
                     let role = match factor.role.as_str() {
                         "singularity" => FactorRole::Singularity,
                         "polynomial" => FactorRole::Polynomial,
-                        _ => return Err("factor role must be singularity or polynomial".into()),
+                        "regular" => FactorRole::Regular,
+                        _ => {
+                            return Err(
+                                "factor role must be singularity, polynomial or regular".into()
+                            );
+                        }
                     };
                     factors.push(
                         PolynomialFactor::new(
@@ -638,6 +643,28 @@ mod tests {
                 "bound native density for {name:?}"
             );
         }
+    }
+
+    #[test]
+    fn direct_regular_factor_role_is_parsed_and_unknown_roles_are_named() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("regular.toml");
+        let card = |role: &str| {
+            format!(
+                "[direct]\ndomain='unit_cube'\nparameters=['x']\n[[direct.terms]]\nmonomial_powers=['-1+eps']\n[[direct.terms.factors]]\npolynomial='(1+x)^(1/2)'\nexponent='-1+2*eps'\nrole='{role}'\n"
+            )
+        };
+        fs::write(&path, card("regular")).unwrap();
+        let loaded = load(&path).unwrap();
+        let factor = &loaded.integrand.terms()[0].factors()[0];
+        assert_eq!(factor.role(), FactorRole::Regular);
+        assert_eq!(factor.polynomial(), &expression("(1+x)^(1/2)").unwrap());
+        fs::write(&path, card("smooth")).unwrap();
+        let error = load(&path).err().unwrap().to_string();
+        assert!(
+            error.contains("singularity, polynomial or regular"),
+            "{error}"
+        );
     }
 
     #[test]

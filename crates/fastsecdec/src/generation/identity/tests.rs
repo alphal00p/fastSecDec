@@ -124,6 +124,18 @@ fn identity_retains_physical_roles_order_and_constraints() {
 }
 
 #[test]
+fn identity_distinguishes_the_regular_role() {
+    let identify = |role| {
+        let source = input(ParametricDomain::UnitCube, role, FactorSemantics::Generic);
+        source_identity(&source, &[symbol!("source_identity_test::m")], &[]).unwrap()
+    };
+    let regular = identify(FactorRole::Regular);
+    assert_eq!(regular, identify(FactorRole::Regular));
+    assert_ne!(regular, identify(FactorRole::Singularity));
+    assert_ne!(regular, identify(FactorRole::Polynomial));
+}
+
+#[test]
 fn canonical_source_identity_survives_fresh_process_symbol_and_ring_scrambling() {
     let directory = tempfile::tempdir().unwrap();
     let mut results = Vec::new();
