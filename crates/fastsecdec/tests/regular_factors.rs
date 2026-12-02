@@ -2,9 +2,10 @@
 //! that is substituted and evaluated but never enters the endpoint geometry.
 use fastsecdec::{
     generation::{GeneratedIntegral, GenerationError, GenerationOptions, generate},
+    kernel::ProgramRecipe,
     parametric::{
-        FactorRole, ParametricDomain, ParametricError, ParametricIntegrand, ParametricTerm,
-        PolynomialFactor,
+        FactorRole, FactorSemantics, ParametricDomain, ParametricError, ParametricIntegrand,
+        ParametricTerm, PolynomialFactor,
     },
 };
 use std::ops::ControlFlow;
@@ -192,5 +193,71 @@ fn regular_factor_vanishing_on_a_mapped_coordinate_face_is_rejected() {
             "(x+y+x*y)^(1/2)",
         ),
         "a regular factor vanishes on a mapped coordinate face"
+    );
+}
+
+#[test]
+fn contour_generation_refuses_regular_factors() {
+    let input = integrand(
+        vec![symbol!("x")],
+        ParametricDomain::UnitCube,
+        vec![Atom::Zero],
+        vec![
+            PolynomialFactor::new(parse!("1+x"), parse!("-1-eps"), FactorRole::Singularity)
+                .with_semantics(FactorSemantics::Causal),
+            sqrt_one_plus_x(FactorRole::Regular),
+        ],
+    )
+    .unwrap();
+    let options = GenerationOptions {
+        program_recipe: ProgramRecipe::FixedV1,
+        ..Default::default()
+    };
+    match generate(&input, &options, |_| ControlFlow::Continue(())) {
+        Err(GenerationError::Contour(message)) => assert_eq!(
+            message,
+            "regular factors are not supported by contour generation"
+        ),
+        Err(other) => panic!("unexpected error {other}"),
+        Ok(_) => panic!("contour generation admitted a regular factor"),
+    }
+}
+
+#[cfg(feature = "threshold-decomposition")]
+#[test]
+fn threshold_generation_refuses_regular_factors() {
+    use fastsecdec::threshold::generation::{Error, PreparationOptions, prepare};
+    let input = integrand(
+        vec![symbol!("x")],
+        ParametricDomain::UnitCube,
+        vec![Atom::Zero],
+        vec![
+            PolynomialFactor::new(parse!("1/2-x"), parse!("-1/2-eps"), FactorRole::Singularity)
+                .with_semantics(FactorSemantics::Causal),
+            sqrt_one_plus_x(FactorRole::Regular),
+        ],
+    )
+    .unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let error = prepare(
+        std::sync::Arc::new(input),
+        PreparationOptions::new(symbol!("t")),
+        directory.path(),
+        |_| ControlFlow::Continue(()),
+    )
+    .err()
+    .unwrap();
+    assert!(
+        matches!(
+            error,
+            Error::Unsupported("regular factors are not supported by threshold generation")
+        ),
+        "unexpected error {error}"
+    );
+    assert!(
+        std::fs::read_dir(directory.path())
+            .unwrap()
+            .next()
+            .is_none()
     );
 }

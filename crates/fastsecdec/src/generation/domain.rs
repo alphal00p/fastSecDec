@@ -38,6 +38,12 @@ pub(super) fn check_options(
     if !options.contour_enabled() {
         return Ok(assessment);
     }
+    // Contour branch handling classifies factors only as singular or polynomial.
+    if input.has_regular_factors() {
+        return Err(GenerationError::Contour(
+            "regular factors are not supported by contour generation".into(),
+        ));
+    }
     let reserved = [
         crate::contour::lambda_symbol(),
         crate::contour::dynamic::safety_fraction_symbol(),
