@@ -308,6 +308,13 @@ pub fn prepare(
     root: &Path,
     mut observer: impl FnMut(&Progress) -> ControlFlow<()>,
 ) -> Result<PreparedThreshold> {
+    // Threshold geometry and regularization classify factors only as singular
+    // or polynomial; graph and family inputs never carry regular factors.
+    if input.has_regular_factors() {
+        return Err(Error::Unsupported(
+            "regular factors are not supported by threshold generation",
+        ));
+    }
     if options.graph_payloads.is_some() {
         return Err(Error::Unsupported(
             "graph payload policy requires an original graph input",

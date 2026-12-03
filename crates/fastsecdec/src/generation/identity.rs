@@ -114,6 +114,7 @@ pub fn source_identity(
                         role: match factor.role() {
                             FactorRole::Singularity => "singularity",
                             FactorRole::Polynomial => "polynomial",
+                            FactorRole::Regular => "regular",
                         },
                         semantics: factor.semantics(),
                     })

@@ -15,6 +15,9 @@ struct Factor {
     polynomial_role: bool,
     #[serde(default)]
     semantics: FactorSemantics,
+    // Omitted unless set, so that records of the other roles keep their bytes.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    regular_role: bool,
 }
 #[derive(Serialize, Deserialize)]
 pub(crate) struct Term {
@@ -51,6 +54,7 @@ impl Input {
                             exponent: atoms.push(f.exponent()),
                             polynomial_role: f.role() == FactorRole::Polynomial,
                             semantics: f.semantics(),
+                            regular_role: f.role() == FactorRole::Regular,
                         })
                         .collect(),
                 })
@@ -85,14 +89,16 @@ impl Input {
                     t.factors
                         .into_iter()
                         .map(|f| {
+                            let role = match (f.polynomial_role, f.regular_role) {
+                                (false, false) => FactorRole::Singularity,
+                                (true, false) => FactorRole::Polynomial,
+                                (false, true) => FactorRole::Regular,
+                                (true, true) => return Err(invalid("source factor role")),
+                            };
                             Ok(PolynomialFactor::new(
                                 atoms.take(f.polynomial)?,
                                 atoms.take(f.exponent)?,
-                                if f.polynomial_role {
-                                    FactorRole::Polynomial
-                                } else {
-                                    FactorRole::Singularity
-                                },
+                                role,
                             )
                             .with_semantics(f.semantics))
                         })
@@ -246,5 +252,57 @@ mod tests {
         assert_eq!(context.input, input);
         assert_eq!(context.runtime_parameters, runtime);
         assert_eq!(context.targets, targets);
+    }
+    #[test]
+    fn regular_role_round_trips_and_marks_only_regular_factor_records() {
+        let directory = tempfile::tempdir().unwrap();
+        let input = ParametricIntegrand::new(
+            vec![symbol!("staging_layout::x")],
+            symbol!("staging_layout::eps"),
+            ParametricDomain::UnitCube,
+            vec![ParametricTerm::new(
+                Atom::one(),
+                vec![parse!("-1+staging_layout::eps")],
+                vec![
+                    PolynomialFactor::new(
+                        parse!("(1+staging_layout::x)^(1/2)"),
+                        parse!("-1+2*staging_layout::eps"),
+                        FactorRole::Regular,
+                    ),
+                    PolynomialFactor::new(
+                        parse!("1+staging_layout::x"),
+                        Atom::num(2),
+                        FactorRole::Polynomial,
+                    ),
+                ],
+            )],
+        )
+        .unwrap();
+        let options = GenerationOptions::default();
+        let (record, _) =
+            records::write_source(directory.path(), &input, &[], &options, None, &[], &[]).unwrap();
+        let context = records::read_source(directory.path(), &record).unwrap();
+        assert_eq!(context.input, input);
+        let (mut metadata, atoms, symbols): (serde_json::Value, _, _) =
+            codec::read(directory.path(), &record, "source").unwrap();
+        let factors = &metadata["terms"][0]["factors"];
+        assert_eq!(factors[0]["regular_role"], true);
+        assert_eq!(factors[0]["polynomial_role"], false);
+        assert!(factors[1].get("regular_role").is_none());
+        // Both flags together name no role.
+        metadata["terms"][0]["factors"][0]["polynomial_role"] = true.into();
+        let corrupt = codec::write(
+            directory.path(),
+            "source",
+            "source",
+            &metadata,
+            atoms,
+            symbols,
+        )
+        .unwrap();
+        assert!(matches!(
+            records::read_source(directory.path(), &corrupt).err(),
+            Some(StreamingError::Invalid(message)) if message == "source factor role"
+        ));
     }
 }

@@ -152,6 +152,19 @@ pub(super) fn prepare_terms(
                             .is_zero()
                     })
             );
+            // A regular factor has no support to extract a monomial from. A zero
+            // on a whole mapped face contradicts its caller-certified positivity.
+            if factor.role() == crate::parametric::FactorRole::Regular && !zero_valuation {
+                return Err(crate::parametric::ParametricError::Invalid(
+                    if nonnegative_map {
+                        "a regular factor vanishes on a mapped coordinate face"
+                    } else {
+                        "a regular factor requires sector maps with nonnegative exponents"
+                    }
+                    .into(),
+                )
+                .into());
+            }
             let (minima, residual) = if zero_valuation {
                 (vec![Integer::from(0); parameters.len()], mapped)
             } else if let Some(candidate) = (nonnegative_map
