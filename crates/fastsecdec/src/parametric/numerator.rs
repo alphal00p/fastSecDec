@@ -194,7 +194,7 @@ pub(super) fn parameterize_validated_family(
             || term
                 .coefficient
                 .get_all_symbols(true)
-                .contains(&feynkit_graph::symbols::loop_momentum())
+                .contains(&feynkit_kinematics::symbols::loop_momentum())
         {
             return Err(Error::NonPolynomialNumerator);
         }

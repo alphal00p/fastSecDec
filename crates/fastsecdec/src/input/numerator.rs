@@ -23,7 +23,7 @@ pub fn contract_numerator(
     let overall = SymbolicTensor::infer(diagram.overall_factor().clone())
         .map_err(|error| Error::Tensor(error.to_string()))?;
     let projected = diagram
-        .numerator()
+        .numerator()?
         .multiply(diagram.projector())
         .and_then(|tensor| tensor.multiply(diagram.numerator_prefactor()))
         .and_then(|tensor| tensor.multiply(&overall))

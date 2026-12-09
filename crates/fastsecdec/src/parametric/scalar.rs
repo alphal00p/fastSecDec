@@ -126,7 +126,7 @@ impl ScalarParametricIntegral {
         }
         if numerator
             .get_all_symbols(true)
-            .contains(&feynkit_graph::symbols::loop_momentum())
+            .contains(&feynkit_kinematics::symbols::loop_momentum())
             || family
                 .loop_momenta()
                 .iter()

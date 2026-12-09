@@ -57,7 +57,7 @@ pub(super) fn specialize_family(
                 .iter()
                 .chain(&external_momenta)
                 .any(|p| p.contains(key.as_view()))
-            || value_symbols.contains(&feynkit_graph::symbols::loop_momentum())
+            || value_symbols.contains(&feynkit_kinematics::symbols::loop_momentum())
             || momentum_symbols
                 .iter()
                 .any(|symbol| value_symbols.contains(symbol))

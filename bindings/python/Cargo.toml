@@ -22,14 +22,14 @@ native = [
 ]
 portable = ["fastsecdec/portable", "feynkit-py/wasm", "symbolica/wasm", "spynso3/wasm"]
 python_stubgen = [
-    "dep:pyo3-stub-gen", "feynkit-py/python_stubgen", "symbolica/python_stubgen", "spynso3/python_stubgen",
+    "dep:pyo3-stub-gen", "feynkit-py/python-stubs", "symbolica/python_stubgen", "spynso3/python-stubs",
 ]
 
 [dependencies]
 fastsecdec = { path = "../../crates/fastsecdec", default-features = false }
 fastsecdec-sectors = { path = "../../crates/fastsecdec-sectors", default-features = false }
-feynkit-py = { git = "https://github.com/alphal00p/gammaloop", branch = "feynkit", default-features = false }
-spynso3 = { git = "https://github.com/alphal00p/gammaloop", branch = "feynkit", default-features = false }
+feynkit-py = { git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false }
+spynso3 = { git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false }
 symbolica = { version = "3.0.1", default-features = false, features = ["python_export"] }
 # ABI and extension-module linking are owned by the consuming community host.
 pyo3 = { version = "0.28", features = ["multiple-pymethods"] }

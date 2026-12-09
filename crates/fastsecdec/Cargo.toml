@@ -38,11 +38,11 @@ bincode.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
-feynkit-generator = { git = "https://github.com/alphal00p/gammaloop", branch = "feynkit", default-features = false }
+feynkit-generator = { git = "https://github.com/alphal00p/gammaloop", branch = "main", default-features = false }
 feynkit-tensor.workspace = true
 # Same native scalar-master provider/revision as the HEPKit community bridge.
 oneloop = { git = "https://github.com/alphal00p/oneloopmaster", rev = "73102242c9c35e92be30f4e1f877e141b8f73c6c", default-features = false }
-one-loop-reduce = { git = "https://github.com/lcnbr/one-loop-reduce", rev = "4f68636c58ce205f5da8e9d9eaa68a610ea26036", default-features = false }
+one-loop-reduce = { git = "https://github.com/lcnbr/one-loop-reduce", rev = "59ed56a0c5b8822e311c9b4c1066e490db4c1676", default-features = false }
 
 [[example]]
 name = "gghh_double_box"
