@@ -24,9 +24,9 @@ pub fn contract_numerator(
         .map_err(|error| Error::Tensor(error.to_string()))?;
     let projected = diagram
         .numerator()?
-        .multiply(diagram.projector())
-        .and_then(|tensor| tensor.multiply(diagram.numerator_prefactor()))
-        .and_then(|tensor| tensor.multiply(&overall))
+        .try_mul(diagram.projector())
+        .and_then(|tensor| tensor.try_mul(diagram.numerator_prefactor()))
+        .and_then(|tensor| tensor.try_mul(&overall))
         .map_err(|error| Error::Tensor(error.to_string()))?
         .with_lorentz_dimension(kinematics.dimension())
         .map_err(|error| Error::Tensor(error.to_string()))?;

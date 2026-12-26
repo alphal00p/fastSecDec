@@ -140,10 +140,10 @@ fn notify(
     poll: &mut impl FnMut(Progress) -> ControlFlow<()>,
     progress: Progress,
 ) -> Result<(), GenerationError> {
-    symbolica::utils::resources::checkpoint()?;
+    rustred_resources::checkpoint()?;
     match poll(progress) {
         ControlFlow::Continue(()) => {
-            symbolica::utils::resources::checkpoint()?;
+            rustred_resources::checkpoint()?;
             Ok(())
         }
         ControlFlow::Break(()) => Err(GenerationError::Cancelled),
@@ -169,7 +169,7 @@ pub(super) fn expand(
     }
     let mut needs_exact_admission = false;
     for (term_index, term) in terms.iter().enumerate() {
-        symbolica::utils::resources::checkpoint()?;
+        rustred_resources::checkpoint()?;
         if term.powers.len() != parameters.len() {
             return Err(GenerationError::Invariant(
                 "mapped endpoint dimension mismatch".into(),
@@ -236,7 +236,7 @@ pub(super) fn expand(
     // after the fallback decision: the existing physical route owns its
     // derivative-dependent pruning and error precedence.
     for (term_index, term) in terms.iter().enumerate() {
-        symbolica::utils::resources::checkpoint()?;
+        rustred_resources::checkpoint()?;
         for (axis, power) in term.powers.iter().enumerate() {
             notify(
                 poll,

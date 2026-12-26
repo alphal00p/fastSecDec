@@ -9,6 +9,7 @@ native = ["numerica/integer-gmp", "numerica/float-mpfr"]
 portable = ["numerica/integer-malachite", "numerica/float-astro"]
 
 [dependencies]
+rustred-resources.workspace = true
 symbolica = { workspace = true, default-features = false }
 numerica = { workspace = true }
 thiserror = { workspace = true }

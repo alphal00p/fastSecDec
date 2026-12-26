@@ -44,11 +44,11 @@ impl SourcePrograms {
         zeros: &[(usize, usize)],
         settings: CompilationSettings,
     ) -> Result<Arc<ExactProgram>, KernelError> {
-        symbolica::utils::resources::checkpoint()?;
+        rustred_resources::checkpoint()?;
         let program = self
             .source(polynomial, inputs, settings)?
             .jets(shape, zeros)?;
-        symbolica::utils::resources::checkpoint()?;
+        rustred_resources::checkpoint()?;
         Ok(program)
     }
 
@@ -127,7 +127,7 @@ fn program(
     cell: &ProgramCell,
     build: impl FnOnce() -> Result<ExactProgram, KernelError>,
 ) -> Result<Arc<ExactProgram>, KernelError> {
-    symbolica::utils::resources::checkpoint()?;
+    rustred_resources::checkpoint()?;
     if cell.value.get().is_none() {
         // One initializer per exact key; unrelated keys retain independent
         // locks. An unwound initializer publishes nothing and can be retried.
@@ -135,12 +135,12 @@ fn program(
             .building
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        symbolica::utils::resources::checkpoint()?;
+        rustred_resources::checkpoint()?;
         if cell.value.get().is_none() {
             let value = match build() {
                 Ok(program) => {
                     let program = Arc::new(program);
-                    symbolica::utils::resources::checkpoint()?;
+                    rustred_resources::checkpoint()?;
                     Ok(program)
                 }
                 // Resource state belongs to a request, never to an exact key.

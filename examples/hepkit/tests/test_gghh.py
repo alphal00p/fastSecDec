@@ -94,13 +94,13 @@ def test_box_preparation_retains_native_gram_symbols_for_later_point_binding(cat
 
 
 @pytest.mark.parametrize("identity", [
-    "a9e6965720cd4b9ea5df45dd9033d5f5",  # User-reported graph: two triple-gluon vertices.
-    "7f3bcf81017ccefefe589f16a4c34ad9",  # Distinct routing with the same tensor obstruction.
+    "f94ffd89caac3900c17d053821bf493a",  # User-reported graph: two triple-gluon vertices.
+    "8f21b61525146e8aefc6c887ae3dcc6c",  # Distinct routing with the same tensor obstruction.
 ])
 def test_triple_gluon_numerators_are_contracted_before_native_parametrization(identity):
-    # A physical-field, model-dependency and native-port witness matches these
-    # current-model IDs to the two reported cases. Keep their cold native
-    # catalogue boundary and original topology, numerator and geometry checks.
+    # The directed top loop, gluon edges and external particles match the old
+    # a9e69657 and 7f3bcf81 diagrams. The first now exchanges the two identical
+    # Higgs legs under final-state symmetrization.
     probe = """
 import runpy
 import sys

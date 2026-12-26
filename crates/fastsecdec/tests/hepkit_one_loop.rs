@@ -12,7 +12,7 @@ use fastsecdec::{
     integration::{IntegrationProblem, QmcSession, QmcSettings, SectorSpec, VectorEstimate},
     parametric::ParametricIntegrand,
 };
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use oneloop::{EvaluationBackend, JitEvaluator, ScalarEvaluator, ScalarIntegral};
 use symbolica::{domains::float::Complex, parse, symbol};
 

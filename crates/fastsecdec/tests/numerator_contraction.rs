@@ -6,7 +6,7 @@ use fastsecdec::{
     input::{GraphIntegral, NumeratorContraction},
     parametric::ParametricIntegrand,
 };
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use idenso::tensor::SymbolicTensor;
 use spenso::structure::representation::{Minkowski, RepName};
 use symbolica::{parse, symbol};

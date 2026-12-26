@@ -10,7 +10,7 @@ use fastsecdec::{
     parametric::{ParametricDomain, ParametricIntegrand, ParametricTerm},
     status::CoefficientComponent,
 };
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use symbolica::{parse, symbol};
 
 fn graph(dot: &str, triangle: bool, channel_sign: i64) -> GraphIntegral {

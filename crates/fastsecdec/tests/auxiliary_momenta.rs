@@ -6,7 +6,8 @@ use fastsecdec::{
     input::{GraphIntegral, default_algebra_settings},
     parametric::ParametricIntegrand,
 };
-use feynkit_graph::{IntegralFamilyError, symbols};
+use feynkit_graph::IntegralFamilyError;
+use feynkit_kinematics::symbols;
 use feynkit_tensor::TensorReducer;
 use idenso::tensor::SymbolicTensor;
 use symbolica::{parse, symbol};
@@ -82,7 +83,7 @@ fn transverse_helicity_sources_match_native_reducer_with_degenerate_gram() {
             .with_integrated_head(symbols::loop_momentum())
             .with_external_vector(parse!("gammalooprs::P(1,spenso::mink(auxiliary_test::D))"))
             .unwrap()
-            .reduce(original.diagram().numerator())
+            .reduce(original.diagram().numerator().unwrap())
             .unwrap();
         assert!(reduced.is_fully_contracted());
         let numerator = reduced.expression().unwrap();

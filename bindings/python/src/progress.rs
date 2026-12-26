@@ -107,7 +107,7 @@ impl<'a> GenerationProgress<'a> {
                     "{} sectors · {} kernels · {:.1} s · {}",
                     status.sectors, status.kernels, status.elapsed_seconds, status.detail,
                 );
-                presenter.update(py, title, &subtitle)?;
+                presenter.update(py, title, &subtitle, status.completed, status.total)?;
                 self.last_display = Some((status.stage, status.total, Instant::now()));
             }
         }

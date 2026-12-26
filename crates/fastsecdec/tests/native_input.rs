@@ -5,7 +5,7 @@ use fastsecdec::{
     input::{GraphIntegral, default_algebra_settings, prepare_family_input},
     parametric::ScalarParametricIntegral,
 };
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use idenso::tensor::SymbolicTensor;
 use symbolica::{parse, symbol};
 
@@ -31,7 +31,7 @@ fn native_dot_and_linnet_remain_the_graph_owner() {
     assert!(Arc::ptr_eq(&diagram, integral.diagram()));
     let graph = integral.diagram().underlying();
     assert_eq!(graph.n_edges(), 4);
-    assert_eq!(graph.n_nodes(), 2);
+    assert_eq!(graph.n_live(), 2);
     assert_eq!(integral.diagram().loop_count(), 1);
     assert_eq!(integral.propagator_edges(), &[EdgeId(2), EdgeId(3)]);
     assert_eq!(integral.powers(), &[1, 1]);

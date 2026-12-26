@@ -3,9 +3,9 @@ use crate::{
     types::Monitor,
     *,
 };
+use rustred_resources as resources;
+use rustred_resources::ResourceBudget;
 use std::ops::ControlFlow;
-use symbolica::utils::resources;
-use symbolica::utils::resources::ResourceBudget;
 
 pub(crate) fn initial_status(chart: usize, sectors: usize) -> DecompositionProgress {
     DecompositionProgress {

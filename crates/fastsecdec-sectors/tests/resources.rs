@@ -2,12 +2,12 @@ use fastsecdec_sectors::{
     DecompositionOptions, DecompositionPhase, GeometryCache, GeometryCompletion, GeometryJob,
     GeometryPlan, ParametricDomain, PolynomialSupport, SectorError, decompose,
 };
+use rustred_resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
 use std::ops::ControlFlow;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::thread;
 use std::time::Duration;
-use symbolica::utils::resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
 
 fn support(power: i64) -> Vec<PolynomialSupport> {
     vec![PolynomialSupport::new(vec![vec![0], vec![power]]).unwrap()]

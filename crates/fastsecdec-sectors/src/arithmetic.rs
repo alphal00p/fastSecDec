@@ -7,7 +7,7 @@ use numerica::{
     },
     tensors::matrix::Matrix,
 };
-use symbolica::utils::resources;
+use rustred_resources as resources;
 
 pub(crate) type IntVector = Vec<Integer>;
 

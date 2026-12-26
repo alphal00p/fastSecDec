@@ -70,9 +70,9 @@ def test_selected_subgraph_guard_is_preserved(prepared):
     # Linnet Python renderer merely to exercise the guarded Rust accessor.
     model = hep.Model.phi4()
     process = model.process(["phi", "phi"], ["phi", "phi"])
-    diagram = process.generate_cross_section(loops=1).diagrams[0]
+    diagram = process.cross_section(loops=1).diagrams[0]
     arguments["diagram"] = diagram.cuts[0].left.subgraph
-    with pytest.raises(hep.DiagramError, match="excise"):
+    with pytest.raises(hep.diagram.DiagramError, match="excise"):
         fs.Integral(**arguments)
 
 
@@ -288,8 +288,8 @@ def test_diagram_expression_copy_preserves_native_owner_and_other_factors(prepar
 
 def test_diagram_expression_copy_rejects_partial_views():
     model = hep.Model.phi4()
-    diagram = model.process(["phi", "phi"], ["phi", "phi"]).generate_cross_section(loops=1).diagrams[0]
-    with pytest.raises(hep.DiagramError, match="excise"):
+    diagram = model.process(["phi", "phi"], ["phi", "phi"]).cross_section(loops=1).diagrams[0]
+    with pytest.raises(hep.diagram.DiagramError, match="excise"):
         fs.with_diagram_expressions(diagram.cuts[0].left.subgraph, projector=E("1"))
 
 

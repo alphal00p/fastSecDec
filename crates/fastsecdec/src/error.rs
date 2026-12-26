@@ -1,7 +1,7 @@
 //! Errors retain native causes at the graph and kinematics boundary.
 
 use feynkit_graph::{DiagramError, EdgeId, IntegralFamilyError};
-use symbolica::utils::resources::ResourceLimitError;
+use rustred_resources::ResourceLimitError;
 use thiserror::Error;
 
 pub type Result<T> = std::result::Result<T, Error>;

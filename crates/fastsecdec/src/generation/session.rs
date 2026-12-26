@@ -12,13 +12,13 @@ use crate::{
 use fastsecdec_sectors::{
     GeometryCompletion, GeometryJob, GeometryPlan, PolynomialSupport, PreparedGeometry, SectorMap,
 };
+use rustred_resources::{self as resources, ResourceBudget};
 use std::{
     collections::{BTreeMap, VecDeque},
     ops::ControlFlow,
     time::Instant,
 };
 use symbolica::atom::Symbol;
-use symbolica::utils::resources::{self, ResourceBudget};
 
 /// A paused owner can resume by calling [`GenerationSession::step`] again.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

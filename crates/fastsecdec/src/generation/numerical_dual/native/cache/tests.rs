@@ -326,7 +326,7 @@ fn initializer_panic_does_not_poison_or_complete_the_cell() {
 fn resource_failures_do_not_become_permanent_program_failures() {
     let cell = ProgramCell::default();
     let result = program(&cell, || {
-        Err(symbolica::utils::resources::ResourceLimitError::Memory {
+        Err(rustred_resources::ResourceLimitError::Memory {
             rss_bytes: 11,
             additional_bytes: 0,
             limit_bytes: 10,

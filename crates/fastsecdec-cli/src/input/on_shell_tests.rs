@@ -275,7 +275,7 @@ fn native_gghh_cards_fix_the_incoming_gluon_virtualities_before_generation() {
                 21,
                 "{name}"
             );
-            let momentum = feynkit_graph::symbols::external_momentum().call(index);
+            let momentum = feynkit_kinematics::symbols::external_momentum().call(index);
             let products = run
                 .kinematics
                 .products

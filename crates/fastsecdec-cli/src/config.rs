@@ -1,9 +1,9 @@
 use std::{collections::BTreeMap, path::PathBuf};
 
 use fastsecdec::AtomCore;
+use rustred_resources::ResourceLimits;
 use serde::Deserialize;
 use std::time::Duration;
-use symbolica::utils::resources::ResourceLimits;
 
 /// Normalize one input layer before merging it with lower-priority values.
 pub(crate) fn canonical_parameter_names<T>(

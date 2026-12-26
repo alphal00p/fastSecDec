@@ -6,7 +6,7 @@ use fastsecdec::{
     input::{GraphIntegral, default_algebra_settings},
     parametric::ScalarParametricIntegral,
 };
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use symbolica::{parse, symbol};
 
 fn check_native_roundtrip(integral: &GraphIntegral, model: &Arc<Model>) {

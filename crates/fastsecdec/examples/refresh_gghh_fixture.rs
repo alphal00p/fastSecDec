@@ -134,7 +134,7 @@ fn main() -> Result<()> {
         builder.add_vertex(DiagramVertex {
             name: text(&vertex["name"])?.into(),
             interaction,
-            numerator: tensor(&archived.statements["numerator"])?,
+            numerator: Arc::new(tensor(&archived.statements["numerator"])?),
         });
     }
     let mut orientations = Vec::new();
@@ -152,12 +152,15 @@ fn main() -> Result<()> {
         .with_slots(source_slot, target_slot);
         edge.external = decode(&stored["external"])?;
         edge.is_dummy = decode(&stored["is_dummy"])?;
-        edge.propagator_power = stored
+        let power: i32 = stored
             .get("propagator_power")
             .map(decode)
             .transpose()?
             .unwrap_or(1);
-        edge.numerator = tensor(&archived.data.statements["numerator"])?;
+        if power != 1 {
+            return Err("the native diagram cannot represent a non-unit propagator power".into());
+        }
+        edge.numerator = Arc::new(tensor(&archived.data.statements["numerator"])?);
         builder.add_edge_with_slots(
             endpoints.source,
             endpoints.target,
@@ -171,7 +174,10 @@ fn main() -> Result<()> {
     rebuilt.validate()?;
     for ((_, _, archived), (_, native)) in projected.iter_nodes().zip(rebuilt.vertices()) {
         assert_eq!(archived.statements["feynkit_name"], native.name);
-        assert_eq!(tensor(&archived.statements["numerator"])?, native.numerator);
+        assert_eq!(
+            tensor(&archived.statements["numerator"])?,
+            *native.numerator
+        );
     }
     for ((_, archived_id, archived), (native_id, _, native)) in
         projected.iter_edges().zip(rebuilt.edges())
@@ -179,7 +185,7 @@ fn main() -> Result<()> {
         assert_eq!(archived_id.0, native_id.0);
         assert_eq!(
             tensor(&archived.data.statements["numerator"])?,
-            native.numerator
+            *native.numerator
         );
     }
     let mut original_payload = raw.clone();
@@ -227,7 +233,7 @@ fn main() -> Result<()> {
             "old_raw_json_blake3": blake3::hash(raw_source.as_bytes()).to_hex().to_string(),
             "old_projected_dot_blake3": blake3::hash(projected_source.as_bytes()).to_hex().to_string(),
             "new_projected_dot_blake3": blake3::hash(dot.as_bytes()).to_hex().to_string(),
-            "native_diagram_id": rebuilt.id().to_string(),
+            "native_diagram_id": rebuilt.id()?.to_string(),
             "native_payload_roundtrip": true, "archived_projection_transport_checked": true,
             "native_model_rebuilt": true, "native_import_guards_unchanged": true,
             "raw_archive_used_for_topology_only": true,

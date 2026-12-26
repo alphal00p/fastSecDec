@@ -50,10 +50,10 @@ use crate::parametric::ParametricIntegrand;
 use context::emit;
 use fastsecdec_sectors::PolynomialSupport;
 use geometry::{Geometry, GeometrySource};
+use rustred_resources::{self as resources, ResourceBudget};
 use std::{collections::BTreeMap, ops::ControlFlow, time::Instant};
 #[cfg(test)]
 use symbolica::atom::Atom;
-use symbolica::utils::resources::{self, ResourceBudget};
 
 /// Test-only access to the real Laurent stage, without manufacturing a partial
 /// generated integral or its domain/chart metadata.

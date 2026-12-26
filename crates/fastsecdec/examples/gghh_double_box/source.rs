@@ -67,7 +67,7 @@ pub fn physical_diagram(requested_model: &Model) -> Result<(FeynmanDiagram, Prov
         blake3: blake3::hash(DOT.as_bytes()).to_hex().to_string(),
         original_model_fingerprint: original_model.fingerprint().to_string(),
         physical_model_fingerprint: physical.model().fingerprint().to_string(),
-        original_diagram_id: original.id().to_string(),
+        original_diagram_id: original.id()?.to_string(),
         model_adaptation: "native ParameterCard applied to the original SM; only model fingerprint and derived diagram ID change",
         native_payload_preserved: true,
     };

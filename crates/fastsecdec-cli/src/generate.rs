@@ -6,7 +6,7 @@ mod progress;
 mod record_tests;
 
 use progress::{observe_generation, publish_generation, worker_activity};
-use symbolica::utils::resources;
+use rustred_resources as resources;
 
 use std::{cell::RefCell, ops::ControlFlow, path::Path, sync::atomic::Ordering, time::Instant};
 

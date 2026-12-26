@@ -9,7 +9,7 @@ use fastsecdec::{
     parametric::ParametricIntegrand,
     status::CoefficientComponent,
 };
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use oneloop::EvaluationBackend;
 use oneloopreduce::OneLoopMasters;
 use symbolica::{domains::float::Complex, parse, symbol};

@@ -41,7 +41,7 @@ def test_native_model_analytic_dependencies_override_stale_values():
     values = model.scalar_bindings(overrides={mass: E("3+4i")})
     assert values[derived] == E("6+8i")
     assert values[coupling] == E("-28+96i")
-    card = hep.ParameterCard()
+    card = hep.model.ParameterCard()
     card.set("derived", 7.0, 0.0)
     values = model.scalar_bindings(card, overrides={mass: E("3")})
     assert values[derived] == E("7") and values[coupling] == E("49")
@@ -55,7 +55,7 @@ def test_binding_cycles_and_non_symbol_keys_raise_without_mutation():
     a, b, outside = S("literal::a_", "literal::b_", "literal::outside")
     values = model.scalar_bindings(overrides={a: b + outside, b: E("2")})
     assert values[a] == 2 + outside
-    with pytest.raises(hep.ModelError, match="cyclic|unresolved"):
+    with pytest.raises(hep.model.ModelError, match="cyclic|unresolved"):
         model.scalar_bindings(overrides={a: b + 1, b: a + 1})
     with pytest.raises(ValueError, match="plain symbols"):
         model.scalar_bindings(overrides={a + 1: E("2")})

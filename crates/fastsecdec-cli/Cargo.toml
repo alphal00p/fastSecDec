@@ -10,11 +10,13 @@ name = "fastsecdec"
 path = "src/main.rs"
 
 [dependencies]
+rustred-resources.workspace = true
 feynkit-model.workspace = true
 fastsecdec = { workspace = true, features = ["native"] }
 symbolica.workspace = true
 spenso.workspace = true
 feynkit-graph.workspace = true
+feynkit-kinematics.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
