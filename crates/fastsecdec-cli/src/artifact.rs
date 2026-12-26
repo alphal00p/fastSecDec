@@ -1,3 +1,4 @@
+use rustred_resources as resources;
 use std::{
     collections::BTreeMap,
     fs::{self, File, OpenOptions},
@@ -5,7 +6,6 @@ use std::{
     path::{Path, PathBuf},
     time::Instant,
 };
-use symbolica::utils::resources;
 
 use fastsecdec::kernel::KernelSet;
 use fastsecdec::status::GenerationTimings;

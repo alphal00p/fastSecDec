@@ -7,7 +7,7 @@ use fastsecdec::{
     parametric::ParametricIntegrand,
 };
 use fastsecdec_qmc::{Korobov3, QmcPlan, Rank1Rule};
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use std::{
     collections::BTreeMap,
     ops::ControlFlow,

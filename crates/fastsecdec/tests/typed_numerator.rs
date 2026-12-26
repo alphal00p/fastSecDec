@@ -6,7 +6,7 @@ use fastsecdec::{
     Atom, AtomCore, Error, FeynmanDiagram, Kinematics, Model,
     input::{NumeratorContraction, contract_numerator, default_algebra_settings},
 };
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use idenso::tensor::SymbolicTensor;
 use spenso::structure::representation::{Minkowski, RepName};
 use symbolica::parse;

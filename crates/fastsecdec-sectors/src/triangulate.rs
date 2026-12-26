@@ -4,8 +4,8 @@ use crate::{
     arithmetic::{IntVector, dot, rank},
     types::Monitor,
 };
+use rustred_resources as resources;
 use std::collections::{BTreeMap, BTreeSet};
-use symbolica::utils::resources;
 
 pub(crate) fn pulling(
     rays: &[IntVector],

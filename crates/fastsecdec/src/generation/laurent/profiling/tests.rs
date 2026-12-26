@@ -175,7 +175,7 @@ fn on_shell_input() -> ParametricIntegrand {
         )
         .unwrap();
     let p = (0..3)
-        .map(|i| feynkit_graph::symbols::external_momentum().call(i))
+        .map(|i| feynkit_kinematics::symbols::external_momentum().call(i))
         .collect::<Vec<_>>();
     let mut kinematics = Kinematics::in_dimension(&parse!("feynkit_graph::D")).unwrap();
     for (i, row) in [[0, -1, 2], [-1, 0, -1], [2, -1, 0]].iter().enumerate() {

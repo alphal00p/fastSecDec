@@ -4,8 +4,8 @@ use crate::{
     types::{DecompositionPhase, Monitor},
 };
 use numerica::domains::integer::Integer;
+use rustred_resources as resources;
 use std::collections::BTreeMap;
-use symbolica::utils::resources;
 
 /// Nonzero monomial exponents, stripped of coefficients by the caller.
 #[derive(Clone, Debug, PartialEq, Eq)]

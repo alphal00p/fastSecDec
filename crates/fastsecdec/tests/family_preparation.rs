@@ -13,7 +13,7 @@ use fastsecdec::{
 };
 use feynkit_graph::EdgeId;
 use idenso::tensor::SymbolicTensor;
-use symbolica::utils::resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
+use rustred_resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
 use symbolica::{id::Pattern, parse, symbol};
 
 fn family(masses: &[Atom]) -> (IntegralFamily, Atom) {

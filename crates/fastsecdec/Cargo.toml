@@ -19,6 +19,7 @@ portable = [
 ]
 
 [dependencies]
+rustred-resources.workspace = true
 fastsecdec-sectors.workspace = true
 fastsecdec-qmc = { workspace = true, features = ["serde"] }
 symbolica.workspace = true

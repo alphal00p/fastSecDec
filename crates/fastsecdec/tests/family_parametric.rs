@@ -6,7 +6,7 @@ use fastsecdec::{
     input::{GraphIntegral, default_algebra_settings},
     parametric::{ParametricIntegrand, ScalarParametricIntegral},
 };
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use idenso::tensor::SymbolicTensor;
 use symbolica::{id::Pattern, parse, symbol};
 

@@ -1,6 +1,6 @@
 use super::{KernelError, compilation};
+use rustred_resources as resources;
 use std::collections::BTreeMap;
-use symbolica::utils::resources;
 
 pub(super) struct Shape {
     pub(super) components: Vec<Vec<usize>>,
@@ -89,7 +89,7 @@ mod tests {
 
     #[test]
     fn shape_construction_checks_planned_bytes_against_the_shared_budget() {
-        use symbolica::utils::resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
+        use rustred_resources::{ResourceBudget, ResourceLimitError, ResourceLimits};
         let budget = ResourceBudget::with_memory_monitor(
             ResourceLimits {
                 max_process_rss_bytes: Some(1),

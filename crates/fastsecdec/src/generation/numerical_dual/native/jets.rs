@@ -42,7 +42,7 @@ impl<'a> Requests<'a> {
         request: &Request,
         composer: &mut EvaluatorComposer<Complex<Rational>>,
     ) -> Result<ComposerSlot, KernelError> {
-        symbolica::utils::resources::checkpoint()?;
+        rustred_resources::checkpoint()?;
         let dimension = self.sector.parameters.len();
         if request.coordinates.len() != dimension || request.derivatives.len() != dimension {
             return Err(compilation("numerical-dual request dimension mismatch"));
@@ -76,7 +76,7 @@ impl<'a> Requests<'a> {
         let mut factor_slots = Vec::new();
         let mut regular = Atom::one();
         for (factor_index, factor) in term.factors.iter().enumerate() {
-            symbolica::utils::resources::checkpoint()?;
+            rustred_resources::checkpoint()?;
             if factor.valuation.len() != dimension {
                 return Err(compilation(
                     "numerical-dual factor valuation dimension mismatch",
@@ -173,7 +173,7 @@ impl<'a> Requests<'a> {
         factor_slots.extend(self.seeds(request, &target, composer)?);
         let output = composer.add(&regular, &factor_slots).map_err(compilation)?;
         let result = output[target.position(&desired)?];
-        symbolica::utils::resources::checkpoint()?;
+        rustred_resources::checkpoint()?;
         self.regular_slots.insert(regular_key, result);
         Ok(result)
     }

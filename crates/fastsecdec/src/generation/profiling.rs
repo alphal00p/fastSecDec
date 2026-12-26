@@ -269,7 +269,7 @@ pub(crate) fn input() -> ParametricIntegrand {
         Model::from_json(include_str!("../../../../examples/models/scalar.json")).unwrap(),
     );
     let p = (0..3)
-        .map(|index| feynkit_graph::symbols::external_momentum().call(index))
+        .map(|index| feynkit_kinematics::symbols::external_momentum().call(index))
         .collect::<Vec<_>>();
     let mut kinematics = Kinematics::in_dimension(&parse!("rank_five_profile::D")).unwrap();
     for momentum in &p {

@@ -3,12 +3,12 @@ use crate::Error as NativeError;
 use crate::kernel::KernelError;
 use crate::parametric::{ParametricDomain, ParametricTerm};
 use fastsecdec_sectors::SectorError;
+use rustred_resources::{ResourceLimitError, ResourceLimits};
 use std::error::Error as StdError;
 use std::sync::{
     Arc,
     atomic::{AtomicU64, Ordering},
 };
-use symbolica::utils::resources::{ResourceLimitError, ResourceLimits};
 use symbolica::{atom::Atom, symbol};
 
 fn input() -> ParametricIntegrand {

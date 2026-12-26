@@ -5,9 +5,9 @@ mod job;
 mod tests;
 
 use crate::{stages::ChartData, *};
+use rustred_resources as resources;
+use rustred_resources::ResourceBudget;
 use std::sync::Arc;
-use symbolica::utils::resources;
-use symbolica::utils::resources::ResourceBudget;
 
 /// Work identity within one in-process geometry plan, not a sector content ID.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

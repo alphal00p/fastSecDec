@@ -42,32 +42,23 @@ must not be carried into ordinary-source checks.
 
 | Owner | Selected source |
 |---|---|
-| Symbolica, Numerica and Graphica | Official `symbolica-dev/symbolica` `community` branch, locked at `f514a7fe` |
-| FeynKit / Linnet / Spenso ecosystem | Public `feynkit` branch, locked at merged PR #225 revision `bbe81189` |
-| SymJIT | Compatible minimum `2.26.4`; exact resolved release in Cargo.lock |
+| Symbolica, Numerica and Graphica | Official `symbolica-dev/symbolica` `main` branch, locked at `1548cdd3` |
+| FeynKit / Linnet / Spenso ecosystem | Public `alphal00p/gammaloop` `main` branch, locked at `6f218a35` |
+| Resource budgets | `alphal00p/rustred` `main`, locked at `df9060ce` |
+| SymJIT | Compatible minimum `2.31.1` with the exact release in Cargo.lock |
 | OneLOop | Public PR #12 revision `73102242`; development-only reference provider |
-| one-loop-reduce | Public PR #4 revision `4f68636c`; development-only reference provider |
+| one-loop-reduce | Public revision `59ed56a0`; development-only reference provider |
 
-This compatibility update follows the Community-compatible resource-budget line
-(PR #5). Its native callback metadata uses Symbolica's owned Atom tags directly;
-its family preparation calls FeynKit's maintained two-argument partial-fraction
-API inside the existing cooperative resource scope. The compatibility update
-in PR #225 adds native checkpoints between partial-fraction states.
-
-The linked Python backend uses the shared extension point and evaluator
-argument update from merged [FeynKit PR #225](https://github.com/alphal00p/gammaloop/pull/225).
-All three lockfiles select that public revision, with no private source overrides.
-The Python consumer no longer patches the removed Typst crates from FeynKit;
-the current renderer owns its dependencies. The native reference tests also require
-[OneLOop PR #12](https://github.com/alphal00p/oneloopmaster/pull/12).
-The reference provider is paired through
-[one-loop-reduce PR #4](https://github.com/lcnbr/one-loop-reduce/pull/4).
-These remain separately reviewed integration prerequisites.
+All three lockfiles share the public GammaLoop and Symbolica revisions above.
+The native, CLI, and Python crates share the cooperative resource budget from
+`rustred-resources`. FeynKit enforces the partial-fraction state limit internally.
+FastSecDec checks the shared budget before and after that call, including when
+the state limit triggers a fallback.
 
 FastSecDec's newer threshold-development `main` additionally uses prepared
 bracketed-root solving and shared-cache direct vector evaluation from
 [Symbolica PR #127](https://github.com/symbolica-dev/symbolica/pull/127).
-Those APIs are absent from official `f514a7fe` and are not required by this
+Those APIs are absent from Symbolica 3.1 at `1548cdd3` and are not required by this
 Community-compatible line. No Symbolica changes are included here.
 
 The CLI reads public Git revisions and registry checksums from its consuming

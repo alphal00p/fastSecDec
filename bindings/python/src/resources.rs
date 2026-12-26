@@ -1,8 +1,8 @@
 //! Python settings for the shared native resource scopes.
 
 use pyo3::{exceptions::PyValueError, prelude::*};
+use rustred_resources::{self as resources, ResourceBudget, ResourceLimits};
 use std::time::Duration;
-use symbolica::utils::resources::{self, ResourceBudget, ResourceLimits};
 
 pub(crate) fn limits(
     max_process_rss_bytes: Option<u64>,

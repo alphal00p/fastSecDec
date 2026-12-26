@@ -5,9 +5,9 @@ mod entry;
 use std::borrow::Cow;
 
 use feynkit_graph::{IntegralFamily, IntegralFamilyError};
+use rustred_resources::{self as resources, ResourceBudget, ResourceLimits};
 use serde::{Deserialize, Serialize};
 use symbolica::atom::{Atom, AtomCore};
-use symbolica::utils::resources::{self, ResourceBudget, ResourceLimits};
 
 use crate::Result;
 
@@ -113,7 +113,7 @@ pub fn prepare_family<'a>(
 /// ```no_run
 /// use fastsecdec::parametric::{FamilyPreparationPolicy, prepare_family_with_resources};
 /// use fastsecdec::IntegralFamily;
-/// use symbolica::utils::resources::ResourceLimits;
+/// use rustred_resources::ResourceLimits;
 ///
 /// # fn prepare(family: &IntegralFamily, powers: &[u32]) -> fastsecdec::Result<()> {
 /// let prepared = prepare_family_with_resources(
@@ -188,9 +188,12 @@ fn prepare_family_scoped<'a>(
     else {
         return Ok(original(FamilyPreparationFallback::PowerOutsideNativeRange));
     };
-    // The maintained native API takes a concrete work-count ceiling. Resource
-    // limits remain owned by the enclosing cooperative budget.
-    let terms = match family.partial_fraction(&signed, max_states.unwrap_or(usize::MAX)) {
+    // FeynKit only enforces the state limit. Check our shared budget at both
+    // boundaries, including before treating a state-limit error as a fallback.
+    resources::checkpoint()?;
+    let terms = family.partial_fraction(&signed, max_states.unwrap_or(usize::MAX));
+    resources::checkpoint()?;
+    let terms = match terms {
         Ok(terms) => terms,
         Err(IntegralFamilyError::PartialFractionLimit(_)) => {
             return Ok(original(FamilyPreparationFallback::StateLimit));
@@ -198,7 +201,6 @@ fn prepare_family_scoped<'a>(
         Err(IntegralFamilyError::PowerOverflow) => {
             return Ok(original(FamilyPreparationFallback::PowerOutsideNativeRange));
         }
-        Err(IntegralFamilyError::Resource(error)) => return Err(error.into()),
         Err(error) => return Err(error.into()),
     };
     let [(coefficient, projected_powers)] = terms.as_slice() else {

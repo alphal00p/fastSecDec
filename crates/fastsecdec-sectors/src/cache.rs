@@ -2,9 +2,9 @@ use crate::{
     Decomposition, DecompositionOptions, DecompositionPhase, DecompositionProgress,
     ParametricDomain, PolynomialSupport, SectorError, decompose,
 };
+use rustred_resources as resources;
+use rustred_resources::ResourceBudget;
 use std::{collections::VecDeque, ops::ControlFlow, sync::Arc};
-use symbolica::utils::resources;
-use symbolica::utils::resources::ResourceBudget;
 
 mod dispatch;
 pub use dispatch::GeometryDispatch;

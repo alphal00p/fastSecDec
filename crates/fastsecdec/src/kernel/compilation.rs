@@ -6,8 +6,8 @@ use super::{
     RealKernel, SectorKernel, cancellation::Cancellation, complex, evaluator, program,
 };
 use crate::generation::{GeneratedIntegral, GenerationMetadata};
+use rustred_resources::{self as resources, ResourceBudget};
 use std::{collections::HashMap, ops::ControlFlow, time::Instant};
-use symbolica::utils::resources::{self, ResourceBudget};
 use symbolica::{
     atom::{AliasedAtom, Atom, AtomCore, Symbol},
     domains::float::ErrorPropagatingFloat,

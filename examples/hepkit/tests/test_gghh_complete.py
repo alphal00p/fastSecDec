@@ -28,7 +28,7 @@ def test_complete_notebook_keeps_preparation_and_presentation_fixes_in_sync():
     complete = NormalizeDocstrings().visit(ast.parse(NOTEBOOK.read_text()))
     for filename, names in {
         "inputs.py": {"ShowcaseInput"},
-        "gghh.py": {"GGHHInput", "prepare", "external_data", "scalar_dot", "tensor_vector"},
+        "gghh.py": {"process", "catalogue", "GGHHInput", "prepare", "external_data", "scalar_dot", "tensor_vector"},
         "notebook.py": {"monitor", "prepared_view"},
         "science.py": {"generation"},
         "generation.py": {"generation_view", "timing_rows"},

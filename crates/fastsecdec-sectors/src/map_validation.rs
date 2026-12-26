@@ -1,6 +1,6 @@
 use crate::{ParametricDomain, SectorError, SectorMap, arithmetic::determinant};
 use numerica::domains::integer::Integer;
-use symbolica::utils::resources;
+use rustred_resources as resources;
 
 impl SectorMap {
     /// Validate the exact monomial map and measure for its input domain.

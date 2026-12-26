@@ -1,8 +1,8 @@
 use fastsecdec_sectors::{DecompositionOptions, DecompositionProgress, SectorMap};
+use rustred_resources::{ResourceLimitError, ResourceLimits};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 use symbolica::atom::{AliasedAtom, Atom, Symbol};
-use symbolica::utils::resources::{ResourceLimitError, ResourceLimits};
 
 #[derive(Clone, Debug)]
 pub struct GenerationOptions {

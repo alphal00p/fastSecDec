@@ -7,9 +7,9 @@ use super::{
 };
 use crate::parametric::ParametricIntegrand;
 use fastsecdec_sectors::SectorMap;
+use rustred_resources::{self as resources, ResourceBudget};
 use std::{collections::BTreeMap, ops::ControlFlow, sync::Arc, time::Instant};
 use symbolica::atom::Symbol;
-use symbolica::utils::resources::{self, ResourceBudget};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SymbolicStage {

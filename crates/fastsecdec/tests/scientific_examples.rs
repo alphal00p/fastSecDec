@@ -10,7 +10,7 @@ use fastsecdec::{
         FactorRole, ParametricDomain, ParametricIntegrand, ParametricTerm, PolynomialFactor,
     },
 };
-use feynkit_graph::symbols;
+use feynkit_kinematics::symbols;
 use symbolica::{parse, symbol};
 
 fn integrate(input: &ParametricIntegrand, order: i32) -> VectorEstimate {

@@ -14,7 +14,7 @@ mod source;
 
 use std::{path::PathBuf, sync::Arc, time::Instant};
 
-use feynkit_generator::{GenerationOptions, NumeratorGrouping, Process};
+use feynkit_generator::{Loops, Naming, NumeratorOptions, Process, Restrict, Run, TopologyRules};
 use feynkit_model::Model;
 use symbolica::atom::Atom;
 
@@ -36,32 +36,34 @@ fn main() -> Result<()> {
     let target_key = raw.canonical_key()?;
     let allowed = select::interactions(&model)?;
     // PDG selectors avoid relying on a particular UFO's spelling of H or tbar.
-    let process =
-        Process::new([21_i64, 21], [25_i64, 25]).with_filters(vec![], Some(allowed), vec![]);
-    let options = GenerationOptions::default()
-        .with_loop_count(2, 2)?
-        .max_vertices(6)
-        .threads(1)
-        .numerator_grouping(NumeratorGrouping::None)
-        // Keep the generated amputated tensor. Attach the chosen external
-        // helicities only after selecting and archiving the raw diagram.
-        .projector(Atom::one());
+    let request = Process::new([21_i64, 21], [25_i64, 25])
+        .amplitude(Loops::total(2..=2))
+        .with_restrict(Restrict::default().only_vertices(allowed))
+        .with_topology(TopologyRules::default().with_max_vertices(6));
+    // Keep the generated amputated tensor. Attach the chosen external
+    // helicities only after selecting and archiving the raw diagram.
+    let options = NumeratorOptions::default()
+        .with_naming(Naming::named())
+        .with_projector(Atom::one());
     let start = Instant::now();
-    let generated = process.generate_diagrams(Arc::clone(&model), &options)?;
-    if !generated.report.completed {
+    let generated = request.build(Arc::clone(&model), &options, &Run::default().threads(1))?;
+    if !generated.report().completed {
         return Err("native diagram generation did not complete".into());
     }
     generated.validate_groups()?;
     let mut matches = Vec::new();
     let mut target_matches = Vec::new();
-    for (index, diagram) in generated.diagrams.iter().enumerate() {
+    for (index, diagram) in generated.diagrams().iter().enumerate() {
         if let Some(topology) = select::double_box(diagram)? {
             matches.push((index, topology));
             if diagram.canonical_key()? == target_key {
                 target_matches.push(select::GeneratedMatch {
                     index,
-                    name: diagram.name().to_owned(),
-                    id: diagram.id().to_string(),
+                    name: diagram
+                        .name()
+                        .ok_or("missing generated diagram name")?
+                        .to_owned(),
+                    id: diagram.id()?.to_string(),
                 });
             }
         }
@@ -79,9 +81,8 @@ fn main() -> Result<()> {
         &model,
         &model_bytes,
         &raw,
-        &process,
-        &options,
-        &generated.report,
+        &request,
+        generated.report(),
     )?;
     let projected = export::projected(&raw)?;
     let point = point::Point::new(&projected)?;
@@ -100,8 +101,8 @@ fn main() -> Result<()> {
     )?;
     eprintln!(
         "selected supplied {} with exact native generated membership / {} generated diagrams in {elapsed:.3}s",
-        raw.name(),
-        generated.diagrams.len()
+        raw.name().unwrap_or("D05"),
+        generated.diagrams().len()
     );
     println!("Generated run.toml and point.toml in the requested output directory");
     Ok(())

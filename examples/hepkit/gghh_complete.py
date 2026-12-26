@@ -264,8 +264,8 @@ def _(ShowcaseInput, runtime_ready):
 
 
         def process(model):
-            """Restrict particles, never individual vertices of the allowed theory."""
-            return model.process([21, 21], [25, 25], particle_selection=[6, 21, 25])
+            """Set the external states. The catalogue restricts internal particles."""
+            return model.process([21, 21], [25, 25])
 
 
         @dataclass(frozen=True)
@@ -293,11 +293,10 @@ def _(ShowcaseInput, runtime_ready):
             model, values = standard_model()
             native_process = process(model)
             result = native_process.generate_diagrams(
-                loops=(1, 2), coupling_orders={"QED": 2}, threads=1,
-                symmetrize_initial=True, symmetrize_final=True, allow_zero_flow_edges=True,
-                maximum_bridges=None, self_energy=None, tadpoles=None, zero_snails=None,
-                numerator_grouping=None,
-                projector=E("1"), progress=progress,
+                loops=(1, 2), orders={"QED": 2}, only_particles=[6, 21, 25],
+                zero_flow_edges=True,
+                symmetrize=hep.diagram.Symmetrize(initial=True, final_state=True),
+                projector=E("1"), run=hep.diagram.Run(threads=1, progress=progress),
             )
             if not result.report.completed:
                 raise RuntimeError("Native diagram generation did not complete")
@@ -396,7 +395,7 @@ def _(ShowcaseInput, runtime_ready):
             basis = raw.loop_momentum_basis
             P = hep.Kinematics.external_momentum()
             polarizations = [TensorName.vector(f"gghh::eps{i+1}") for i in range(2)]
-            states = [hep.FourMomentum(energy, 0, 0, z).wavefunction("epsilon", hep.Helicity.PLUS)
+            states = [hep.FourMomentum(energy, 0, 0, z).wavefunction("epsilon", hep.kinematics.Helicity.PLUS)
                       for z in (energy, -energy)]
             named = [(P(i), tensor_vector(f"gghh_data::p{i}", physical[external[edge]]))
                      for i, edge in enumerate(basis.external_edges) if edge not in basis.dependent_externals]

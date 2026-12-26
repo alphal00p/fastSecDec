@@ -19,18 +19,20 @@ def test_complete_catalogue_native_options_without_vertex_or_topology_filter():
     result = NS(report=NS(completed=True), diagrams=diagrams)
     native = NS(generate_diagrams=lambda **kw: received.append(kw) or result)
     scope = {"standard_model": lambda: ("model", {}), "process": lambda model: native,
+             "hep": NS(diagram=NS(Symmetrize=dict, Run=dict)),
              "E": lambda value: value, "Catalogue": lambda *args: args}
     call = function(ROOT / "showcase/gghh.py", "catalogue", scope)
     assert received == []
     assert call(progress=None)[-1] is result
-    assert received == [{"loops": (1, 2), "coupling_orders": {"QED": 2}, "threads": 1,
-        "symmetrize_initial": True, "symmetrize_final": True, "allow_zero_flow_edges": True,
-        "maximum_bridges": None, "self_energy": None, "tadpoles": None,
-        "zero_snails": None, "numerator_grouping": None, "projector": "1", "progress": None}]
+    assert received == [{
+        "loops": (1, 2), "orders": {"QED": 2}, "only_particles": [6, 21, 25],
+        "zero_flow_edges": True, "symmetrize": {"initial": True, "final_state": True},
+        "projector": "1", "run": {"threads": 1, "progress": None},
+    }]
     kwargs = []
     model = NS(process=lambda *args, **kw: kwargs.append((args, kw)))
     function(ROOT / "showcase/gghh.py", "process", {})(model)
-    assert kwargs == [(([21, 21], [25, 25]), {"particle_selection": [6, 21, 25]})]
+    assert kwargs == [(([21, 21], [25, 25]), {})]
 
 
 def test_notebooks_use_same_explicit_workflow_without_disabled_scientific_cells():

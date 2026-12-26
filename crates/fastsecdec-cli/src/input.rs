@@ -15,7 +15,7 @@ use fastsecdec::{
     },
 };
 use feynkit_model::resolve_scalar_bindings;
-use symbolica::utils::resources::{self, ResourceBudget};
+use rustred_resources::{self as resources, ResourceBudget};
 use symbolica::{
     atom::AtomView,
     domains::rational::Rational,
@@ -31,7 +31,9 @@ use crate::{
 impl MomentumName {
     fn atom(&self) -> CliResult<Atom> {
         match self {
-            Self::External(index) => Ok(feynkit_graph::symbols::external_momentum().call(*index)),
+            Self::External(index) => {
+                Ok(feynkit_kinematics::symbols::external_momentum().call(*index))
+            }
             Self::Expression(text) => expression(text),
         }
     }
@@ -218,7 +220,7 @@ pub fn load(path: &Path) -> CliResult<LoadedInput> {
                         .enumerate()
                         .filter(|(_, edge)| basis.dependent_externals.contains(edge))
                         .map(|(index, _)| {
-                            feynkit_graph::symbols::external_momentum()
+                            feynkit_kinematics::symbols::external_momentum()
                                 .call(index)
                                 .to_canonical_string()
                         })
@@ -610,7 +612,7 @@ products = [{left=1,right=1,value='-1'}]
             Model::from_json(include_str!("../../../examples/models/massless_phi3.json")).unwrap(),
         );
         let kin = Kinematics::in_dimension(&expression("D").unwrap()).unwrap();
-        let k = feynkit_graph::symbols::loop_momentum().call(0);
+        let k = feynkit_kinematics::symbols::loop_momentum().call(0);
         let e = Atom::var(spenso::vector_symbol!("helicity::e"));
         let numerator = kin.scalar_product(&k, &e).unwrap().pow(2);
         let diagram = feynkit_graph::FeynmanDiagram::from_dot(
@@ -659,7 +661,7 @@ norm = "-1"
         assert!(
             !density
                 .get_all_symbols(true)
-                .contains(&feynkit_graph::symbols::loop_momentum())
+                .contains(&feynkit_kinematics::symbols::loop_momentum())
         );
 
         // The numerator must not silently lose an undeclared vector.

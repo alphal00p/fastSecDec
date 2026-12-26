@@ -25,7 +25,7 @@ use symbolica::api::python::PythonExpression;
 pub(crate) struct PyGenerationSession {
     input: Option<PyIntegral>,
     options: GenerationOptions,
-    budget: Option<symbolica::utils::resources::ResourceBudget>,
+    budget: Option<rustred_resources::ResourceBudget>,
     settings: fastsecdec::kernel::CompilationSettings,
     generation: Option<GenerationSession>,
     compilation: Option<CompilationSession>,
@@ -40,7 +40,7 @@ pub(crate) struct PyGenerationSession {
 
 impl PyGenerationSession {
     fn check_resources(&mut self, py: Python<'_>) -> PyResult<()> {
-        if let Err(error) = symbolica::utils::resources::checkpoint() {
+        if let Err(error) = rustred_resources::checkpoint() {
             self.failed = Some(error.to_string());
             self.status.detail = format!("Generation failed: {error}");
             if self.status.stage == GenerationStage::Complete {
@@ -179,8 +179,8 @@ impl PyGenerationSession {
         let budget = self
             .budget
             .get_or_insert_with(|| {
-                symbolica::utils::resources::ResourceBudget::new(limits)
-                    .run(symbolica::utils::resources::ResourceBudget::capture_current)
+                rustred_resources::ResourceBudget::new(limits)
+                    .run(rustred_resources::ResourceBudget::capture_current)
             })
             .clone();
         let result = budget.run(|| {

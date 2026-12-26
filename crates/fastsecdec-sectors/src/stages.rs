@@ -8,7 +8,7 @@ use crate::{
     *,
 };
 use numerica::domains::integer::Integer;
-use symbolica::utils::resources;
+use rustred_resources as resources;
 
 #[cfg(test)]
 std::thread_local! {

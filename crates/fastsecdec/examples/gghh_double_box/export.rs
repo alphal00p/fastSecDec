@@ -8,7 +8,7 @@ use fastsecdec::{
     parametric::ParametricIntegrand,
 };
 
-use feynkit_generator::{GenerationOptions, GenerationReport, Process};
+use feynkit_generator::{GenerationReport, Request};
 use feynkit_graph::{ExternalState, FeynmanDiagram, expressions::evaluate_overall_factor, symbols};
 use feynkit_model::{Model, ParameterCard};
 use idenso::representations::ColorAdjoint;
@@ -32,8 +32,7 @@ pub fn raw(
     model: &Model,
     original_model: &str,
     diagram: &FeynmanDiagram,
-    process: &Process,
-    options: &GenerationOptions,
+    request: &Request,
     report: &GenerationReport,
 ) -> Result<()> {
     std::fs::write(output.join("source-diagram.dot"), super::source::DOT)?;
@@ -41,7 +40,7 @@ pub fn raw(
     std::fs::write(output.join("raw-diagram.json"), diagram.to_json()?)?;
     std::fs::write(output.join("raw-diagram.dot"), diagram.to_dot()?)?;
     for (name, atom) in [
-        ("numerator", diagram.numerator().expression()),
+        ("numerator", diagram.numerator()?.expression()),
         (
             "numerator-prefactor",
             diagram.numerator_prefactor().expression(),
@@ -57,9 +56,9 @@ pub fn raw(
     std::fs::write(
         output.join("generation.json"),
         serde_json::to_vec_pretty(&serde_json::json!({
-            "process": process, "options": options, "report": report,
+            "process": request.process(), "options": request, "report": report,
             "source_model_blake3": blake3::hash(original_model.as_bytes()).to_hex().as_str(),
-            "diagram_id": diagram.id().to_string(), "diagram_name": diagram.name(),
+            "diagram_id": diagram.id()?.to_string(), "diagram_name": diagram.name(),
             "symmetry_factor_is_diagnostic_only": true,
         }))?,
     )?;
@@ -91,7 +90,7 @@ pub fn projected(raw: &FeynmanDiagram) -> Result<FeynmanDiagram> {
     let lorentz = Minkowski {}.new_rep(4);
     let color = ColorAdjoint {}.new_rep(8);
     let color_projector = color.id(&ports[0].1, &ports[1].1);
-    let numerator = super::color::contract(raw.numerator().expression(), &color_projector)?;
+    let numerator = super::color::contract(raw.numerator()?.expression(), &color_projector)?;
     let mut projector = Atom::one();
     for ((_, index), name) in ports.into_iter().zip(point::auxiliaries()) {
         projector *= lorentz.vector(name.as_view(), [index]);
@@ -143,7 +142,7 @@ pub fn fixture(
     std::fs::write(output.join("graph.dot"), dot)?;
     std::fs::write(
         output.join("color-projected-numerator.txt"),
-        projected.numerator().expression().to_canonical_string(),
+        projected.numerator()?.expression().to_canonical_string(),
     )?;
     let parameters = parameter_card(projected.model())?;
     let mut cli_model = projected.model().clone();
@@ -259,7 +258,7 @@ pub fn fixture(
         output.join("provenance.json"),
         serde_json::to_vec_pretty(&serde_json::json!({
             "format": "native-generated-gghh-double-box", "version": 2,
-            "selected_diagram": raw.name(), "selected_diagram_id": raw.id().to_string(),
+            "selected_diagram": raw.name(), "selected_diagram_id": raw.id()?.to_string(),
             "selection": topology,
             "source": selection.source,
             "matching_generation_indices": selection.channel_matches.iter().map(|(i, _)| *i).collect::<Vec<_>>(),

@@ -1,7 +1,7 @@
 use numerica::domains::integer::Integer;
+use rustred_resources as resources;
+use rustred_resources::{ResourceLimitError, ResourceLimits};
 use std::ops::ControlFlow;
-use symbolica::utils::resources;
-use symbolica::utils::resources::{ResourceLimitError, ResourceLimits};
 
 /// Domain of the *input* parameters, before sector transformations.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

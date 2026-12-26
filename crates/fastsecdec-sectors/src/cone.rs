@@ -4,8 +4,8 @@ use crate::{
     arithmetic::{IntVector, dot, integer_ray, matrix, primitive, rank},
     types::{DecompositionPhase, Monitor},
 };
+use rustred_resources as resources;
 use std::collections::{BTreeMap, BTreeSet};
-use symbolica::utils::resources;
 
 #[derive(Clone)]
 struct Ray {

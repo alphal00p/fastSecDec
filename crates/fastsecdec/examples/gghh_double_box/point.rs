@@ -2,7 +2,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use feynkit_graph::{ExternalState, FeynmanDiagram, symbols};
+use feynkit_graph::{ExternalState, FeynmanDiagram};
+use feynkit_kinematics::symbols;
 use feynkit_kinematics::{FourMomentum, Helicity, WavefunctionKind};
 use numerica::domains::{float::Complex, rational::Rational};
 use serde::Serialize;
